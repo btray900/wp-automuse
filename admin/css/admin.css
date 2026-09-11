@@ -1,0 +1,627 @@
+/* WP Auto Muse Pro Admin Styles */
+
+.automuse-container {
+  max-width: 1200px;
+  margin: 20px auto;
+}
+
+.automuse-card {
+  background: #fff;
+  border: 1px solid #ccd0d4;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+/* Content Schema - Section wrapper */
+.automuse-section {
+  background: #fff;
+  border: 1px solid #ccd0d4;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.automuse-section h2 {
+  margin-top: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #dcdcde;
+}
+
+/* Input Groups (Adverbs, Nouns, Realms) */
+.automuse-input-group {
+  margin-bottom: 25px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #f0f0f1;
+}
+
+.automuse-input-group:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.automuse-input-group h3 {
+  margin: 0 0 5px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.automuse-input-group .description {
+  margin: 0 0 10px 0;
+  color: #646970;
+  font-size: 13px;
+}
+
+/* Tag List Styling (Dark red tags for adverbs/nouns/subjects/categories/etc) */
+.automuse-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 40px;
+  padding: 10px;
+  background: #f9f9f9;
+  border: 1px solid #dcdcde;
+  border-radius: 3px;
+}
+
+.automuse-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background-color: #a91b0d !important;
+  color: #fff !important;
+  border-radius: 3px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.automuse-tag-remove {
+  cursor: pointer;
+  font-weight: bold;
+  opacity: 0.8;
+  transition: opacity 0.2s;
+}
+
+.automuse-tag-remove:hover {
+  opacity: 1;
+}
+
+.automuse-button-group {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.automuse-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(0, 0, 0, 0.1);
+  border-radius: 50%;
+  border-top-color: #2271b1;
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Schedule Cards */
+.automuse-schedule-card {
+  margin-bottom: 20px;
+}
+
+.automuse-schedule-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #dcdcde;
+}
+
+.automuse-schedule-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1d2327;
+}
+
+.automuse-schedule-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.automuse-control-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.automuse-control-row label {
+  font-weight: 600;
+  font-size: 13px;
+  color: #1d2327;
+}
+
+.automuse-control-row .description {
+  font-size: 12px;
+  color: #646970;
+  font-style: italic;
+  margin: 0;
+}
+
+/* Toggle Switch */
+.automuse-toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 26px;
+}
+
+.automuse-toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.automuse-toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: 0.3s;
+  border-radius: 26px;
+}
+
+.automuse-toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.3s;
+  border-radius: 50%;
+}
+
+.automuse-toggle-switch input:checked + .automuse-toggle-slider {
+  background-color: #2271b1;
+}
+
+.automuse-toggle-switch input:focus + .automuse-toggle-slider {
+  box-shadow: 0 0 1px #2271b1;
+}
+
+.automuse-toggle-switch input:checked + .automuse-toggle-slider:before {
+  transform: translateX(24px);
+}
+
+.automuse-toggle-switch input:disabled + .automuse-toggle-slider {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Schedule Settings */
+.automuse-schedule-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.automuse-schedule-setting {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.automuse-schedule-setting label {
+  font-weight: 600;
+  font-size: 13px;
+  color: #1d2327;
+  margin: 0;
+}
+
+.automuse-schedule-setting select {
+  padding: 6px 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  border-radius: 3px;
+  border: 1px solid #8c8f94;
+}
+
+.automuse-schedule-setting select:disabled {
+  background-color: #f6f7f7;
+  color: #787c82;
+  cursor: not-allowed;
+}
+
+/* Posts Per Day Info */
+.automuse-posts-info {
+  display: inline-block;
+  padding: 4px 10px;
+  background: #f0f0f1;
+  border-radius: 3px;
+  font-size: 13px;
+  color: #50575e;
+}
+
+.automuse-posts-info svg {
+  display: none; /* Hide the SVG icon */
+}
+
+/* Schedule Status */
+.automuse-schedule-status {
+  margin-top: 15px;
+  padding: 12px;
+  background: #f0f0f1;
+  border-radius: 3px;
+  border-left: 4px solid #8c8f94;
+}
+
+.automuse-schedule-status.enabled {
+  background: #d5f4e6;
+  border-left-color: #00a32a;
+}
+
+.automuse-schedule-status.disabled {
+  background: #f0f0f1;
+  border-left-color: #8c8f94;
+}
+
+.automuse-schedule-status strong {
+  font-weight: 600;
+  color: #1d2327;
+}
+
+.automuse-schedule-status .automuse-next-run {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  color: #50575e;
+}
+
+/* Schedule Help Text */
+.automuse-schedule-help {
+  margin-top: 15px;
+  padding: 12px;
+  background: #f0f6fc;
+  border-left: 4px solid #2271b1;
+  border-radius: 3px;
+}
+
+.automuse-schedule-help p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #1d2327;
+}
+
+.automuse-schedule-help strong {
+  color: #2271b1;
+}
+
+/* Premium Hint */
+.automuse-premium-hint {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: #fff9e5;
+  border-left: 4px solid #f0b849;
+  border-radius: 3px;
+  font-size: 13px;
+  color: #1d2327;
+}
+
+.automuse-premium-hint strong {
+  color: #f0b849;
+}
+
+/* Locked Overlay */
+.automuse-locked-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  z-index: 10;
+}
+
+.automuse-lock-content {
+  text-align: center;
+  padding: 30px;
+  max-width: 300px;
+}
+
+.automuse-lock-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 15px;
+  fill: #8c8f94;
+}
+
+.automuse-lock-content h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1d2327;
+}
+
+.automuse-lock-content p {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #50575e;
+}
+
+.automuse-upgrade-button {
+  display: inline-block;
+  padding: 10px 20px;
+  background: #2271b1;
+  color: #fff !important;
+  text-decoration: none;
+  border-radius: 3px;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.automuse-upgrade-button:hover {
+  background: #135e96;
+}
+
+/* Locked Feature (for Users/Comments tabs) */
+.automuse-locked-feature {
+  position: relative;
+  min-height: 200px;
+}
+
+.automuse-locked-feature .automuse-locked-overlay {
+  position: absolute;
+}
+
+/* Tab Content */
+.automuse-tab-content {
+  display: none;
+  min-height: 400px;
+}
+
+.automuse-tab-content.active {
+  display: block;
+}
+
+/* Tier Notice */
+.automuse-tier-notice {
+  padding: 10px 15px;
+  margin: 10px 0 15px 0;
+  background: #f0f6fc;
+  border-left: 4px solid #2271b1;
+  font-size: 13px;
+}
+
+.automuse-tier-notice.warning {
+  background: #fff9e5;
+  border-left-color: #f0b849;
+}
+
+.automuse-tier-notice.locked {
+  background: #ffebe9;
+  border-left-color: #dc3232;
+}
+
+/* Ensure proper spacing and clear floats */
+.automuse-generator-container {
+  margin-bottom: 40px;
+  clear: both;
+}
+
+.automuse-generator-container::after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+/* Fix footer positioning - override WordPress's position:absolute */
+body.toplevel_page_automuse-content #wpfooter {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin-top: 30px;
+}
+
+/* Clear floats and ensure proper layout */
+.automuse-section,
+.automuse-card {
+  clear: both;
+}
+
+.automuse-section::after,
+.automuse-card::after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+/* Ensure wrap div clears properly */
+.wrap {
+  clear: both;
+}
+
+.wrap::after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+/* =====================================================================
+   Generated Users Table Styling
+   ===================================================================== */
+
+#automuse-users-list {
+  margin-top: 20px;
+}
+
+#automuse-users-list .wp-list-table {
+  margin-top: 10px;
+}
+
+#automuse-users-list .wp-list-table th.sortable a {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  padding: 8px 10px;
+}
+
+#automuse-users-list .wp-list-table th.sortable a:hover {
+  color: #2271b1;
+}
+
+#automuse-users-list .wp-list-table th.sortable a .sorting-indicator {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+#automuse-users-list .automuse-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  background: #2271b1;
+  color: #fff;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Table navigation (pagination) */
+#automuse-users-list .tablenav {
+  clear: both;
+  height: 40px;
+  margin: 10px 0;
+  vertical-align: middle;
+}
+
+#automuse-users-list .tablenav.top {
+  margin-top: 0;
+}
+
+#automuse-users-list .tablenav .alignleft {
+  float: left;
+}
+
+#automuse-users-list .tablenav .tablenav-pages {
+  float: right;
+  margin: 0;
+  height: 40px;
+  line-height: 40px;
+}
+
+#automuse-users-list .tablenav .displaying-num {
+  margin-right: 10px;
+  color: #646970;
+}
+
+#automuse-users-list .tablenav .pagination-links {
+  white-space: nowrap;
+}
+
+#automuse-users-list .tablenav .pagination-links .button {
+  display: inline-block;
+  margin: 0 2px;
+  padding: 0 8px;
+  min-width: 24px;
+  height: 30px;
+  line-height: 28px;
+  text-align: center;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+#automuse-users-list .tablenav .pagination-links .button.disabled {
+  pointer-events: none;
+  opacity: 0.5;
+  cursor: default;
+}
+
+#automuse-users-list .tablenav .paging-input {
+  margin: 0 8px;
+}
+
+#automuse-users-list .tablenav .tablenav-paging-text {
+  padding: 0 8px;
+  color: #646970;
+}
+
+/* Per page selector */
+#automuse-users-per-page {
+  margin-left: 5px;
+  vertical-align: middle;
+}
+
+#automuse-users-list .alignleft.actions label {
+  vertical-align: middle;
+  margin-right: 5px;
+}
+
+/* Settings Page Notices */
+.automuse-settings-container .notice {
+  margin: 20px 0;
+}
+
+.automuse-settings-container .notice-success {
+  border-left-color: #00a32a;
+}
+
+.automuse-settings-container .notice-error {
+  border-left-color: #d63638;
+}
+
+/* Inline Status Containers (near action buttons) */
+.automuse-inline-status {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  border-left: 4px solid #2271b1;
+  background: #f0f6fc;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.automuse-inline-status p {
+  margin: 0;
+}
+
+.automuse-inline-status.automuse-inline-success {
+  background: #edfaef;
+  border-left-color: #00a32a;
+  color: #1a5e1f;
+}
+
+.automuse-inline-status.automuse-inline-error {
+  background: #fcf0f1;
+  border-left-color: #d63638;
+  color: #8a1f21;
+}
+
+.automuse-inline-status.automuse-inline-warning {
+  background: #fff8e5;
+  border-left-color: #dba617;
+  color: #6e4e00;
+}
+
+.automuse-inline-status.automuse-inline-info {
+  background: #f0f6fc;
+  border-left-color: #2271b1;
+  color: #1d2327;
+}

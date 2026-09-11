@@ -1,0 +1,13 @@
+# Composer dependencies are installed locally for development only.
+/vendor/
+
+# Generated release artifacts.
+/dist/
+
+# Local configuration and transient files.
+/.env
+/.env.*
+/.idea/
+/.vscode/
+*.log
+.DS_Store

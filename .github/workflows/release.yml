@@ -1,0 +1,36 @@
+name: Release plugin
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install --yes rsync zip unzip php-cli
+
+      - name: Validate release version
+        run: make release-check VERSION="${GITHUB_REF_NAME}"
+
+      - name: Build and verify plugin
+        run: make build verify
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "${GITHUB_REF_NAME}" \
+            "dist/wp-auto-muse-pro-${version}.zip" \
+            "dist/SHA256SUMS" \
+            --title "WP Auto Muse Pro ${version}" \
+            --notes-file RELEASE_NOTES.md \
+            --verify-tag

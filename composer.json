@@ -1,0 +1,14 @@
+{
+    "name": "betrayz/automuse-content",
+    "description": "AI-powered content generator for WordPress",
+    "type": "wordpress-plugin",
+    "authors": [
+        {
+            "name": "Mobstacker, LLC",
+            "email": "andrew@mobstacker.com"
+        }
+    ],
+    "require-dev": {
+        "php-stubs/wordpress-stubs": "^6.9"
+    }
+}

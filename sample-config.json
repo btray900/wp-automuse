@@ -1,0 +1,97 @@
+{
+  "name": "My Content Configuration",
+  "description": "Example configuration showing the JSON structure",
+  "is_default": false,
+  "adverbs": [
+    "innovative",
+    "comprehensive",
+    "essential",
+    "practical",
+    "effective",
+    "powerful",
+    "cutting-edge",
+    "strategic"
+  ],
+  "nouns": [
+    "strategies",
+    "solutions",
+    "techniques",
+    "approaches",
+    "methods",
+    "insights",
+    "trends",
+    "innovations"
+  ],
+  "realms": {
+    "technology": {
+      "ai": {
+        "subjects": [
+          "artificial intelligence",
+          "machine learning",
+          "automation",
+          "cloud computing",
+          "cybersecurity"
+        ]
+      },
+      "wp": {
+        "categories": [
+          "Technology",
+          "Innovation",
+          "Digital Trends"
+        ],
+        "tags": [
+          "AI",
+          "tech",
+          "automation",
+          "digital transformation",
+          "innovation",
+          "software"
+        ]
+      },
+      "image": {
+        "search": [
+          "technology",
+          "innovation",
+          "digital",
+          "computer",
+          "coding"
+        ]
+      }
+    },
+    "business": {
+      "ai": {
+        "subjects": [
+          "entrepreneurship",
+          "leadership",
+          "management",
+          "marketing",
+          "growth strategies"
+        ]
+      },
+      "wp": {
+        "categories": [
+          "Business",
+          "Entrepreneurship",
+          "Leadership"
+        ],
+        "tags": [
+          "business",
+          "startup",
+          "strategy",
+          "growth",
+          "management",
+          "success"
+        ]
+      },
+      "image": {
+        "search": [
+          "business",
+          "office",
+          "teamwork",
+          "meeting",
+          "professional"
+        ]
+      }
+    }
+  }
+}
