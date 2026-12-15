@@ -1,5 +1,25 @@
 # Automuse Content Generator - Release Notes
 
+## Version 2.6.7 (December 15, 2026)
+
+### Comment Automation
+
+- Assign each article a persistent Automuse comment cap: 70% receive 3–5, 25% receive 6–10, and 5% receive 11–15.
+- Randomly select published articles with comments enabled, remaining capacity, and no active 24–72 hour cooldown.
+- Create at most one scheduled comment per article per run; generate fewer comments when insufficient articles qualify.
+- Enforce the shared cap for manual comments while allowing explicit article selection to bypass cooldown.
+- Reject duplicate comment text on the same article and serialize overlapping comment-generation requests.
+- Use article-specific generation for all plugin comment paths and explicitly report generation, insertion, and persistence failures.
+- Respect inactive schedules and remove duplicate scheduler initialization.
+- Leave human comments unrestricted and existing over-cap comments unchanged.
+
+### Deployment
+
+- Deploy the updated Automuse API with supported, centrally configured OpenAI models and explicit comment-generation errors before re-enabling comment automation.
+- No database migration or comment deletion is performed by this plugin release. Existing paused schedules remain paused.
+
+---
+
 ## Version 2.6.6 (September 11, 2026)
 
 ### Distribution and Security

@@ -20,11 +20,22 @@ class AUTOMUSE_Scheduler
     const COMMENT_CRON_HOOK = 'automuse_generate_comments';
     const POST_CRON_HOOK = 'automuse_generate_scheduled_post';
 
+    private static $instance;
+
+    public static function instance()
+    {
+        if (!self::$instance) {
+            self::$instance = new self();
+        }
+        return self::$instance;
+    }
+
     /**
      * Constructor
      */
     public function __construct()
     {
+        add_filter('cron_schedules', array($this, 'add_cron_intervals'));
         // Register cron hooks
         add_action(self::COMMENT_CRON_HOOK, array($this, 'run_comment_generation'));
         add_action(self::POST_CRON_HOOK, array($this, 'run_post_generation'));
@@ -90,9 +101,13 @@ class AUTOMUSE_Scheduler
                 return;
             }
 
-            if ($response && !empty($response)) {
-                // Schedule the cron
-                wp_schedule_event(time(), 'every_8_hours', self::COMMENT_CRON_HOOK);
+            if (is_array($response)) {
+                foreach ($response as $schedule) {
+                    if (!empty($schedule['is_active'])) {
+                        wp_schedule_event(time(), 'every_8_hours', self::COMMENT_CRON_HOOK);
+                        break;
+                    }
+                }
             }
         }
     }
@@ -249,133 +264,74 @@ class AUTOMUSE_Scheduler
      */
     public function run_comment_generation()
     {
-        // Get API instance
         $api = new AUTOMUSE_API();
-
-        // Get comment schedules from API
         $schedule_response = $api->get('/premium/comment-schedules');
-
-        if (!$schedule_response || empty($schedule_response)) {
-            return false;
+        if (is_wp_error($schedule_response)) {
+            return $this->report_comment_result($schedule_response);
+        }
+        if (!is_array($schedule_response)) {
+            return $this->report_comment_result(new WP_Error('invalid_comment_schedules', 'Invalid comment schedule response.'));
         }
 
-        // Get first active schedule
-        $schedule = $schedule_response[0];
-
-        // Check if schedule has next_run and if it's due
-        if (!isset($schedule['next_run'])) {
-            return false;
-        }
-
-        $next_run = strtotime($schedule['next_run']);
-        $now = time();
-
-        // Only run if schedule is due
-        if ($next_run > $now) {
-            $minutes_until = round(($next_run - $now) / 60);
-            return false;
-        }
-
-        $comments_to_generate = $schedule['comments_per_run'] ?? 3;
-
-        // Get recent published posts (one per comment)
-        $posts = get_posts(array(
-            'post_type' => 'post',
-            'post_status' => 'publish',
-            'posts_per_page' => $comments_to_generate,
-            'orderby' => 'date',
-            'order' => 'DESC',
-        ));
-
-        if (empty($posts)) {
-            return false;
-        }
-
-        $created_count = 0;
-
-        // Generate one comment per post
-        foreach ($posts as $post) {
-            // Get first paragraph of post content
-            $post_content = $this->extract_first_paragraph($post->post_content);
-
-            // Call API to generate a single comment for this specific post
-            $response = $api->post('/premium/generate-single-comment', array(
-                'post_content' => $post_content
-            ));
-
-            // Check for API error
-            if (is_wp_error($response)) {
+        $schedule = null;
+        foreach ($schedule_response as $candidate) {
+            if (!is_array($candidate)) {
+                return $this->report_comment_result(new WP_Error('invalid_comment_schedule', 'Invalid comment schedule data.'));
+            }
+            if (empty($candidate['is_active'])) {
                 continue;
             }
-
-            if (!$response || empty($response['comment'])) {
-                continue;
+            $next_run = isset($candidate['next_run']) && is_string($candidate['next_run']) ? strtotime($candidate['next_run']) : false;
+            if ($next_run === false || empty($candidate['id'])
+                || !isset($candidate['comments_per_run']) || !is_numeric($candidate['comments_per_run'])
+                || (int) $candidate['comments_per_run'] != $candidate['comments_per_run'] || $candidate['comments_per_run'] < 1) {
+                return $this->report_comment_result(new WP_Error('invalid_comment_schedule', 'Active comment schedule has an invalid ID, next_run, or comments_per_run.'));
             }
-
-            $comment_data = $response['comment'];
-
-            // Create the comment on this specific post
-            $comment_args = array(
-                'comment_post_ID' => $post->ID,
-                'comment_author' => $comment_data['username'],
-                'comment_author_email' => $comment_data['email'],
-                'comment_content' => $comment_data['comment_text'],
-                'comment_type' => 'comment',
-                'comment_approved' => 1,
-                'user_id' => $comment_data['wp_user_id'],
-                'comment_date' => current_time('mysql'),
-                'comment_date_gmt' => current_time('mysql', 1),
-            );
-
-            $comment_id = wp_insert_comment($comment_args);
-
-            if ($comment_id) {
-                $created_count++;
-
-                // Add metadata
-                add_comment_meta($comment_id, 'automuse_generated', true);
-                add_comment_meta($comment_id, 'automuse_scheduled', true);
-                add_comment_meta($comment_id, 'automuse_style', $comment_data['comment_style'] ?? '');
-            }
-        }
-
-        // Mark schedule as complete and update next_run
-        $api->post("/premium/comment-schedules/{$schedule['id']}/complete", array());
-
-        return true;
-    }
-
-    /**
-     * Extract first paragraph from post content
-     * Strips HTML and limits to 500 characters
-     */
-    private function extract_first_paragraph($content)
-    {
-        // Strip HTML tags
-        $text = wp_strip_all_tags($content);
-
-        // Remove shortcodes
-        $text = strip_shortcodes($text);
-
-        // Split by double newlines to get paragraphs
-        $paragraphs = preg_split('/\n\s*\n/', $text);
-
-        // Get first non-empty paragraph
-        $first_paragraph = '';
-        foreach ($paragraphs as $paragraph) {
-            $paragraph = trim($paragraph);
-            if (!empty($paragraph)) {
-                $first_paragraph = $paragraph;
+            if ($next_run <= time()) {
+                $schedule = $candidate;
                 break;
             }
         }
-
-        // Limit to 500 characters to save tokens
-        if (strlen($first_paragraph) > 500) {
-            $first_paragraph = substr($first_paragraph, 0, 500) . '...';
+        if (!$schedule) {
+            return new WP_Error('no_due_comment_schedule', 'No active comment schedule is due.');
+        }
+        $comments = new AUTOMUSE_Comments();
+        $result = $comments->generate((int) $schedule['comments_per_run'], 0, 'scheduled');
+        if (is_wp_error($result) && $result->get_error_code() === 'comment_generation_busy') {
+            return $this->report_comment_result($result);
         }
 
-        return $first_paragraph;
+        // A due run consumes this schedule slot even when fewer/no articles qualify.
+        // Failed generation is reported locally; never claim it created comments.
+        $complete = $api->post("/premium/comment-schedules/{$schedule['id']}/complete", array());
+        if (is_wp_error($complete) || !$complete) {
+            $message = 'Could not complete the comment schedule: ' . (is_wp_error($complete) ? $complete->get_error_message() : 'empty API response.');
+            if (is_wp_error($result)) {
+                $result->add('comment_schedule_completion_failed', $message);
+            } else {
+                $result['errors'][] = $message;
+                $result['message'] .= ' ' . $message;
+            }
+        }
+        return $this->report_comment_result($result);
+    }
+
+    /**
+     * Cron has no AJAX response; retain a report and log actionable failures.
+     */
+    private function report_comment_result($result)
+    {
+        $report = is_wp_error($result) ? array(
+            'generated' => 0,
+            'errors' => $result->get_error_messages(),
+            'message' => implode(' ', $result->get_error_messages()),
+        ) : $result;
+        $report['timestamp'] = time();
+        update_option('automuse_last_comment_run', $report, false);
+        if (!empty($report['errors'])) {
+            error_log('Automuse comments: ' . $report['message']);
+        }
+        return $result;
     }
 
     /**
@@ -392,10 +348,10 @@ class AUTOMUSE_Scheduler
      */
     public function manual_comment_generation()
     {
-        $this->run_comment_generation();
+        $result = $this->run_comment_generation();
         return array(
-            'success' => true,
-            'message' => 'Comment generation triggered manually'
+            'success' => !is_wp_error($result) && empty($result['errors']),
+            'message' => is_wp_error($result) ? implode(' ', $result->get_error_messages()) : $result['message'],
         );
     }
 
@@ -412,6 +368,3 @@ class AUTOMUSE_Scheduler
         );
     }
 }
-
-// Initialize
-add_filter('cron_schedules', array(new AUTOMUSE_Scheduler(), 'add_cron_intervals'));

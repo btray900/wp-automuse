@@ -4,7 +4,7 @@
  * Plugin Name: WP Auto Muse Pro
  * Plugin URI: https://mobstacker.com
  * Description: Automagically stage or supplement your content with AI-powered posts, users, and comments.
- * Version: 2.6.6
+ * Version: 2.6.7
  * Author: Mobstacker, LLC
  * Author URI: https://mobstacker.com
  * License: GPL v2 or later
@@ -18,7 +18,7 @@ if (!defined('WPINC')) {
     die;
 }
 
-define('AUTOMUSE_VERSION', '2.6.6');
+define('AUTOMUSE_VERSION', '2.6.7');
 define('AUTOMUSE_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('AUTOMUSE_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -94,6 +94,7 @@ register_deactivation_hook(__FILE__, 'automuse_deactivate');
 // Include required files
 require_once AUTOMUSE_PLUGIN_DIR . 'includes/class-automuse-api.php';
 require_once AUTOMUSE_PLUGIN_DIR . 'includes/class-automuse-content.php';
+require_once AUTOMUSE_PLUGIN_DIR . 'includes/class-automuse-comments.php';
 require_once AUTOMUSE_PLUGIN_DIR . 'includes/class-automuse-scheduler.php';
 require_once AUTOMUSE_PLUGIN_DIR . 'includes/class-automuse-user-sync.php';
 require_once AUTOMUSE_PLUGIN_DIR . 'includes/class-automuse-rest-api.php';
@@ -111,7 +112,7 @@ new Automuse_Auto_Updater(__FILE__, AUTOMUSE_VERSION);
 function automuse_init()
 {
     // Initialize scheduler (always runs)
-    new AUTOMUSE_Scheduler();
+    AUTOMUSE_Scheduler::instance();
 
     // Initialize REST API
     new AUTOMUSE_Rest_API();

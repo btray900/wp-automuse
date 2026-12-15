@@ -257,85 +257,10 @@ class AUTOMUSE_Admin
             return;
         }
 
-        // Check if there are any published posts
-        $post_count = wp_count_posts('post');
-        $published_count = isset($post_count->publish) ? intval($post_count->publish) : 0;
-
-        if ($published_count === 0) {
-            wp_send_json_error('Cannot generate comments: No published posts found. Please publish at least one post first.');
-            return;
-        }
-
-        // Get API instance
-        $api = new AUTOMUSE_API();
-
-        // Call the generate-comments endpoint
-        $response = $api->post('/premium/generate-comments', array());
-
-        if (!$response || $response['status'] !== 'success') {
-            $message = 'No schedule active or generation failed';
-            if ($response && isset($response['message'])) {
-                $message = $response['message'];
-            }
-            wp_send_json_error($message);
-            return;
-        }
-
-        $comments = $response['comments'] ?? array();
-
-        if (empty($comments)) {
-            wp_send_json_error('No comments generated');
-            return;
-        }
-
-        // Get random posts to comment on
-        $posts = get_posts(array(
-            'post_type' => 'post',
-            'post_status' => 'publish',
-            'posts_per_page' => count($comments),
-            'orderby' => 'rand',
-        ));
-
-        if (empty($posts)) {
-            wp_send_json_error('No published posts found');
-            return;
-        }
-
-        $created_count = 0;
-        $post_ids = array();
-
-        // Create comments
-        foreach ($comments as $index => $comment_data) {
-            // Use modulo to handle more comments than posts
-            $post = $posts[$index % count($posts)];
-            $post_ids[$post->ID] = true;
-
-            $comment_args = array(
-                'comment_post_ID' => $post->ID,
-                'comment_author' => $comment_data['username'],
-                'comment_author_email' => $comment_data['email'],
-                'comment_content' => $comment_data['comment_text'],
-                'comment_type' => 'comment',
-                'comment_approved' => 1,
-                'user_id' => $comment_data['wp_user_id'],
-            );
-
-            $comment_id = wp_insert_comment($comment_args);
-
-            if ($comment_id) {
-                $created_count++;
-
-                // Add metadata
-                add_comment_meta($comment_id, 'automuse_generated', true);
-                add_comment_meta($comment_id, 'automuse_style', $comment_data['comment_style'] ?? '');
-            }
-        }
-
-        wp_send_json_success(array(
-            'count' => $created_count,
-            'posts' => count($post_ids),
-            'schedule' => $response['schedule'] ?? null,
-        ));
+        // The legacy debug trigger uses exactly the cron policy, not the old batch
+        // endpoint that could wrap multiple comments onto the same article.
+        $result = AUTOMUSE_Scheduler::instance()->run_comment_generation();
+        $this->send_comment_result($result, true);
     }
 
     /**
@@ -385,7 +310,14 @@ class AUTOMUSE_Admin
         }
 
         $count = isset($_POST['count']) ? intval($_POST['count']) : 3;
-        $post_id = isset($_POST['post_id']) ? intval($_POST['post_id']) : null;
+        $post_id = 0;
+        if (isset($_POST['post_id']) && $_POST['post_id'] !== '') {
+            $post_id = filter_var($_POST['post_id'], FILTER_VALIDATE_INT);
+            if ($post_id === false || $post_id < 1) {
+                wp_send_json_error('Invalid target post ID; no random fallback was attempted.');
+                return;
+            }
+        }
 
         // Validate count (1-10)
         if ($count < 1 || $count > 10) {
@@ -393,100 +325,25 @@ class AUTOMUSE_Admin
             return;
         }
 
-        // If specific post ID provided, verify it exists and is published
-        if ($post_id) {
-            $post = get_post($post_id);
-            if (!$post || $post->post_status !== 'publish' || $post->post_type !== 'post') {
-                wp_send_json_error('Invalid or non-published post ID');
-                return;
-            }
-        } else {
-            // Check if there are any published posts
-            $post_count = wp_count_posts('post');
-            $published_count = isset($post_count->publish) ? intval($post_count->publish) : 0;
+        $comments = new AUTOMUSE_Comments();
+        $this->send_comment_result($comments->generate($count, $post_id, 'manual'));
+    }
 
-            if ($published_count === 0) {
-                wp_send_json_error('Cannot generate comments: No published posts found. Please publish at least one post first.');
-                return;
-            }
-        }
-
-        // TODO: Check daily usage limit (10 comments per day for manual generation)
-        // This would be tracked in the API or WordPress transients
-
-        // Get API instance
-        $api = new AUTOMUSE_API();
-
-        // Get posts to comment on (one per comment requested)
-        if ($post_id) {
-            // Use the specific post for all comments
-            $posts = array(get_post($post_id));
-            // If requesting more comments than posts, repeat the posts
-            while (count($posts) < $count) {
-                $posts[] = get_post($post_id);
-            }
-        } else {
-            // Get random posts (one per comment)
-            $posts = get_posts(array(
-                'post_type' => 'post',
-                'post_status' => 'publish',
-                'posts_per_page' => $count,
-                'orderby' => 'rand',
-            ));
-        }
-
-        if (empty($posts)) {
-            wp_send_json_error('No published posts found');
+    private function send_comment_result($result, $legacy = false)
+    {
+        if (is_wp_error($result)) {
+            wp_send_json_error(implode(' ', $result->get_error_messages()));
             return;
         }
-
-        $created_count = 0;
-        $post_ids = array();
-
-        // Generate one comment per post
-        foreach ($posts as $post) {
-            // Get first paragraph of this post's content
-            $post_content = $this->extract_first_paragraph($post->post_content);
-
-            // Call API to generate a single comment for this specific post
-            $response = $api->post('/premium/generate-single-comment', array(
-                'post_content' => $post_content,
-                'generation_source' => 'manual'
-            ));
-
-            if (!$response || !isset($response['comment'])) {
-                continue;
-            }
-
-            $comment_data = $response['comment'];
-            $post_ids[$post->ID] = true;
-
-            $comment_args = array(
-                'comment_post_ID' => $post->ID,
-                'comment_author' => $comment_data['username'],
-                'comment_author_email' => $comment_data['email'],
-                'comment_content' => $comment_data['comment_text'],
-                'comment_type' => 'comment',
-                'comment_approved' => 1,
-                'user_id' => $comment_data['wp_user_id'],
-            );
-
-            $comment_id = wp_insert_comment($comment_args);
-
-            if ($comment_id) {
-                $created_count++;
-
-                // Add metadata
-                add_comment_meta($comment_id, 'automuse_generated', true);
-                add_comment_meta($comment_id, 'automuse_manual_generation', true);
-                add_comment_meta($comment_id, 'automuse_style', $comment_data['comment_style'] ?? '');
-            }
+        if (!empty($result['errors'])) {
+            // Existing admin clients display string errors, including partial counts.
+            wp_send_json_error($result['message']);
+            return;
         }
-
-        wp_send_json_success(array(
-            'generated' => $created_count,
-            'posts' => count($post_ids),
-        ));
+        if ($legacy) {
+            $result['count'] = $result['generated'];
+        }
+        wp_send_json_success($result);
     }
 
     /**
@@ -616,39 +473,6 @@ class AUTOMUSE_Admin
         } else {
             wp_send_json_error($result);
         }
-    }
-
-    /**
-     * Extract first paragraph from post content
-     * Strips HTML and limits to 500 characters
-     */
-    private function extract_first_paragraph($content)
-    {
-        // Strip HTML tags
-        $text = wp_strip_all_tags($content);
-
-        // Remove shortcodes
-        $text = strip_shortcodes($text);
-
-        // Split by double newlines to get paragraphs
-        $paragraphs = preg_split('/\n\s*\n/', $text);
-
-        // Get first non-empty paragraph
-        $first_paragraph = '';
-        foreach ($paragraphs as $paragraph) {
-            $paragraph = trim($paragraph);
-            if (!empty($paragraph)) {
-                $first_paragraph = $paragraph;
-                break;
-            }
-        }
-
-        // Limit to 500 characters to save tokens
-        if (strlen($first_paragraph) > 500) {
-            $first_paragraph = substr($first_paragraph, 0, 500) . '...';
-        }
-
-        return $first_paragraph;
     }
 
     /**

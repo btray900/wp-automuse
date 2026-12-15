@@ -248,7 +248,7 @@
                 </div>
 
                 <div id="automuse-manual-comments-content" style="display: none;">
-                    <p>Generate AI comments on your posts instantly. Comments are created using your generated users. Maximum 10 comments per day for manual content generation.</p>
+                    <p>Generate AI comments using your generated users, subject to your account allowance and each article's shared Automuse comment cap (3–15, usually 3–5). Human comments do not count toward this cap.</p>
 
                     <div id="automuse-manual-comments-no-posts-warning" style="display: none; padding: 15px; background: #fcf3cf; border-left: 4px solid #dba617; margin: 15px 0;">
                         <p style="margin: 0;"><strong>⚠️ No Published Posts</strong></p>
@@ -262,7 +262,7 @@
                             <input type="radio" name="automuse-comment-target" id="automuse-comment-target-random" value="random" checked style="margin-right: 5px;">
                             Random Posts
                         </label>
-                        <p class="description" style="margin: 0 0 12px 25px;">Comments will be distributed across randomly selected published posts.</p>
+                        <p class="description" style="margin: 0 0 12px 25px;">One comment per randomly selected eligible published article with comments enabled. Respects the 24–72 hour cooldown; fewer comments may be generated if too few articles qualify.</p>
 
                         <label style="display: block; margin-bottom: 8px;">
                             <input type="radio" name="automuse-comment-target" id="automuse-comment-target-specific" value="specific" style="margin-right: 5px;">
@@ -272,7 +272,7 @@
                         <select id="automuse-manual-comments-post" class="regular-text" style="margin-left: 25px; display: none;">
                             <option value="">Select a post...</option>
                         </select>
-                        <p class="description" style="margin: 5px 0 0 25px; display: none;" id="automuse-comment-specific-desc">All comments will be added to the selected post.</p>
+                        <p class="description" style="margin: 5px 0 0 25px; display: none;" id="automuse-comment-specific-desc">Targets this published article with comments enabled. Bypasses cooldown, but never its remaining Automuse comment cap.</p>
                     </div>
 
                     <label for="automuse-manual-comments-count" style="margin-top: 15px; display: block;">Number of comments (1-10):</label>
@@ -288,7 +288,7 @@
                         <option value="9">9 comments</option>
                         <option value="10">10 comments</option>
                     </select>
-                    <p class="description">Comments will be added to the selected post. <span id="automuse-manual-comments-used" style="font-weight: bold;"></span></p>
+                    <p class="description">Requests are limited by article eligibility and remaining Automuse comment capacity. <span id="automuse-manual-comments-used" style="font-weight: bold;"></span></p>
 
                     <div style="margin-top: 20px;">
                         <button type="button" class="button button-primary" id="automuse-manual-generate-comments">Generate Comments Now</button>
@@ -529,15 +529,16 @@
                                 <option value="9">9 comments</option>
                                 <option value="10">10 comments</option>
                             </select>
-                            <p class="description">Number of comments to generate on random posts each run (every 8 hours)</p>
+                            <p class="description">Maximum comments per run (every 8 hours). Fewer are generated when insufficient articles qualify.</p>
                         </div>
 
                         <div style="margin-top: 20px; padding: 15px; background: #f0f6fc; border-left: 4px solid #0073aa;">
                             <p style="margin: 0 0 10px 0;"><strong>ℹ️ How it works:</strong></p>
                             <ul style="margin: 0 0 0 20px; list-style-type: disc;">
-                                <li style="margin-bottom: 8px;">Comments are automatically generated for new published posts</li>
+                                <li style="margin-bottom: 8px;">Randomly selects published articles with comments enabled, not just the newest posts</li>
                                 <li style="margin-bottom: 8px;">Uses your synced generated users as comment authors</li>
-                                <li style="margin-bottom: 8px;">Runs every 8 hours on random posts</li>
+                                <li style="margin-bottom: 8px;">At most one comment per article per run, with a persistent random 24–72 hour cooldown after success</li>
+                                <li style="margin-bottom: 8px;">Each article has a stable shared Automuse cap: usually 3–5, sometimes 6–10, rarely 11–15. Human comments are unaffected.</li>
                                 <li style="margin-bottom: 0;"><strong>Requires:</strong> Generated users synced with WordPress</li>
                             </ul>
                         </div>
