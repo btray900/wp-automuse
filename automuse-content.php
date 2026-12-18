@@ -4,7 +4,7 @@
  * Plugin Name: WP Auto Muse Pro
  * Plugin URI: https://mobstacker.com
  * Description: Automagically stage or supplement your content with AI-powered posts, users, and comments.
- * Version: 2.6.7
+ * Version: 2.6.8
  * Author: Mobstacker, LLC
  * Author URI: https://mobstacker.com
  * License: GPL v2 or later
@@ -18,7 +18,7 @@ if (!defined('WPINC')) {
     die;
 }
 
-define('AUTOMUSE_VERSION', '2.6.7');
+define('AUTOMUSE_VERSION', '2.6.8');
 define('AUTOMUSE_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('AUTOMUSE_PLUGIN_URL', plugin_dir_url(__FILE__));
 

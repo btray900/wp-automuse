@@ -224,7 +224,7 @@ class AUTOMUSE_Comments
         }
         if (!is_array($comment) || !isset($comment['username'], $comment['email'], $comment['comment_text'], $comment['wp_user_id'])
             || !is_string($comment['username']) || trim($comment['username']) === ''
-            || !is_string($comment['email']) || !is_email($comment['email'])
+            || !is_string($comment['email'])
             || !is_string($comment['comment_text']) || trim($comment['comment_text']) === ''
             || !is_numeric($comment['wp_user_id']) || (int) $comment['wp_user_id'] < 1) {
             return new WP_Error('invalid_comment_response', "Post {$post_id}: API returned missing or invalid comment data.");

@@ -257,6 +257,17 @@ $tests['explicit manual targets bypass only cooldown and share total cap'] = fun
     $_POST['post_id'] = 'invalid';
     expect(!ajax('ajax_manual_generate_comments')->success && count(generation_calls()) === 2, 'Malformed target must not fall back to random articles');
 };
+$tests['existing author email formats do not block generated comments'] = function () {
+    article(1);
+    $GLOBALS['api_responses'][] = array('comment' => array(
+        'username' => 'Reader',
+        'email' => 'reader@localhost',
+        'wp_user_id' => 1,
+        'comment_text' => 'A question about the article.',
+    ));
+    $result = (new AUTOMUSE_Comments())->generate(1, 1, 'manual');
+    expect($result['generated'] === 1 && !$result['errors'], 'Preserve the previous email acceptance behavior');
+};
 $tests['provider, malformed, insertion and persistence failures never advance cooldown or count'] = function () {
     $modes = array('provider', 'malformed', 'insert', 'metadata', 'cooldown');
     foreach ($modes as $mode) {

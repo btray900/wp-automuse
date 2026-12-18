@@ -1,5 +1,15 @@
 # Automuse Content Generator - Release Notes
 
+## Version 2.6.8 (December 18, 2026)
+
+### Comment Compatibility Fix
+
+- Remove the additional email-format check introduced in 2.6.7 so existing generated-user email formats do not block manual or scheduled comment insertion.
+- Add a regression test for existing author email formats.
+- No API changes, database migration, or comment-policy changes are included.
+
+---
+
 ## Version 2.6.7 (December 15, 2026)
 
 ### Comment Automation

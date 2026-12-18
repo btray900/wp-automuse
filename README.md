@@ -52,11 +52,11 @@ Cron, manual AJAX and the legacy trigger share a site-wide generation lock (`aut
 The plugin header version and `AUTOMUSE_VERSION` must match. Push a matching version tag to publish a GitHub Release:
 
 ```bash
-git tag -a v2.6.7 -m "WP Auto Muse Pro 2.6.7"
-git push origin main v2.6.7
+git tag -a v2.6.8 -m "WP Auto Muse Pro 2.6.8"
+git push origin main v2.6.8
 ```
 
-GitHub Actions builds and validates `wp-auto-muse-pro-2.6.7.zip`, then attaches it and `SHA256SUMS` to the public release.
+GitHub Actions builds and validates `wp-auto-muse-pro-2.6.8.zip`, then attaches it and `SHA256SUMS` to the public release.
 
 For version 2.6.7, deploy the updated Automuse API before re-enabling comment automation. Publishing a plugin tag makes the release available to WordPress updaters; it does not deploy the API. No database migration or comment deletion is performed by the plugin update.
 
